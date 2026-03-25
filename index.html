@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Radio Navigation Quiz</title>
+<style>
+  body { font-family: Arial, sans-serif; line-height: 1.4; margin: 20px; }
+  .question { margin-bottom: 15px; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+  .question h3 { margin: 0 0 5px 0; }
+  .options label { display: block; margin: 2px 0; cursor: pointer; }
+  .answer { margin-top: 5px; font-weight: bold; }
+  .correct { color: green; }
+  .incorrect { color: red; }
+  button { margin-top: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Radio Navigation Quiz (50 Questions)</h1>
+
+<div id="quiz"></div>
+
+<script>
+const questions = [
+  {
+    num: 1,
+    q: "Early visual navigation based on landmarks is called __________.",
+    options: ["Dead reckoning", "Pilotage", "Celestial navigation", "Radio navigation"],
+    correct: 1
+  },
+  {
+    num: 2,
+    q: "Celestial navigation uses which of the following to determine the aircraft’s position?",
+    options: ["Roads and rivers", "Stars, the sun, and the moon", "Radio beacons", "GNSS satellites"],
+    correct: 1
+  },
+  {
+    num: 3,
+    q: "Dead reckoning primarily uses time, airspeed, distance, and __________.",
+    options: ["Altitude", "Visibility", "Direction", "Temperature"],
+    correct: 2
+  },
+  {
+    num: 4,
+    q: "In dead reckoning, when wind is considered, the resulting value for speed is known as __________.",
+    options: ["True airspeed", "Groundspeed", "Indicated airspeed", "Mach number"],
+    correct: 1
+  },
+  {
+    num: 5,
+    q: "VFR flights shall not be operated above which level according to the lecture?",
+    options: ["FL100", "FL150", "FL200", "FL250"],
+    correct: 2
+  },
+  {
+    num: 6,
+    q: "Under VFR, flights shall not take off or land in a control zone when the ceiling is less than __________.",
+    options: ["300 m (1 000 ft)", "450 m (1 500 ft)", "600 m (2 000 ft)", "750 m (2 500 ft)"],
+    correct: 1
+  },
+  {
+    num: 7,
+    q: "Under VFR, the minimum ground visibility in a control zone is __________.",
+    options: ["1 km", "3 km", "5 km", "10 km"],
+    correct: 2
+  },
+  {
+    num: 8,
+    q: "Under IFR over mountainous areas, an aircraft shall be flown at least __________ above the highest obstacle within 8 km.",
+    options: ["300 m (1 000 ft)", "450 m (1 500 ft)", "600 m (2 000 ft)", "900 m (3 000 ft)"],
+    correct: 2
+  },
+  {
+    num: 9,
+    q: "Under IFR elsewhere than high terrain, the minimum obstacle clearance within 8 km is __________.",
+    options: ["300 m (1 000 ft)", "450 m (1 500 ft)", "600 m (2 000 ft)", "900 m (3 000 ft)"],
+    correct: 0
+  },
+  {
+    num: 10,
+    q: "A navigation plotter is primarily used to measure distance and determine __________.",
+    options: ["Magnetic variation", "True course", "Indicated airspeed", "Decision altitude"],
+    correct: 1
+  },
+  {
+    num: 11,
+    q: "NDB operates mainly in which frequency band?",
+    options: ["VHF", "UHF", "LF/MF", "SHF"],
+    correct: 2
+  },
+  {
+    num: 12,
+    q: "The airborne equipment used with NDB is called __________.",
+    options: ["VOR receiver", "ADF", "DME interrogator", "ILS receiver"],
+    correct: 1
+  },
+  {
+    num: 13,
+    q: "NDB station identification is provided using __________.",
+    options: ["Voice ATIS", "Binary code", "Morse code", "Digital data link"],
+    correct: 2
+  },
+  {
+    num: 14,
+    q: "A locator beacon used for intermediate approach guidance typically has a maximum range of about __________.",
+    options: ["5–10 NM", "15–25 NM", "50–75 NM", "100–150 NM"],
+    correct: 1
+  },
+  {
+    num: 15,
+    q: "A homing beacon primarily serves as an approach and holding aid with a maximum range of about __________.",
+    options: ["15–25 NM", "30–40 NM", "50 NM", "100 NM"],
+    correct: 2
+  },
+  {
+    num: 16,
+    q: "In Europe, NDB frequencies are normally between __________.",
+    options: ["108.0–117.95 MHz", "960–1215 MHz", "225–455 kHz", "2–30 MHz"],
+    correct: 2
+  },
+  {
+    num: 17,
+    q: "The ADF needle on the display points to __________.",
+    options: ["Aircraft heading", "Runway centerline", "True north", "The NDB station"],
+    correct: 3
+  },
+  {
+    num: 18,
+    q: "An NDB is categorized as which type of aid?",
+    options: ["Precision approach aid", "Non‑precision radio navigation aid", "Satellite‑based aid", "Visual navigation aid"],
+    correct: 1
+  },
+  {
+    num: 19,
+    q: "VOR ground stations transmit within which frequency band?",
+    options: ["190–1750 kHz", "108.0–117.95 MHz", "960–1215 MHz", "1.5–1.6 GHz"],
+    correct: 1
+  },
+  {
+    num: 20,
+    q: "The bearing from the VOR station to the aircraft is called a __________.",
+    options: ["Course", "Track", "Radial", "Heading"],
+    correct: 2
+  },
+  {
+    num: 21,
+    q: "Because VOR uses VHF, its signals are limited primarily by __________.",
+    options: ["Sunspot activity", "Line‑of‑sight", "Temperature inversion", "Sea level pressure"],
+    correct: 1
+  },
+  {
+    num: 22,
+    q: "A Terminal VOR (T‑VOR) typically provides coverage from 1 000 ft AGL up to 12 000 ft AGL within a radius of about __________.",
+    options: ["15 NM", "25 NM", "40 NM", "75 NM"],
+    correct: 1
+  },
+  {
+    num: 23,
+    q: "An en‑route VOR can provide a range of up to approximately __________.",
+    options: ["25 NM", "40 NM", "100 NM", "200 NM"],
+    correct: 3
+  },
+  {
+    num: 24,
+    q: "On a conventional CDI, each full‑scale dot represents approximately __________ off course.",
+    options: ["1 degree", "2 degrees", "5 degrees", "10 degrees"],
+    correct: 1
+  },
+  {
+    num: 25,
+    q: "The TO/FROM flag on a VOR indicator shows __________.",
+    options: ["Whether the station is above or below", "Whether the selected course leads to or away from the station", "Signal strength of the station", "Type of VOR (terminal or en‑route)"],
+    correct: 1
+  },
+  {
+    num: 26,
+    q: "TACAN is primarily used by __________.",
+    options: ["Civil airliners only", "General aviation aircraft only", "Military aircraft", "Helicopters only"],
+    correct: 2
+  },
+  {
+    num: 27,
+    q: "A VORTAC facility provides which combinations of services at one site?",
+    options: ["VOR azimuth only", "TACAN distance only", "VOR azimuth, TACAN azimuth and TACAN distance", "NDB and DME"],
+    correct: 2
+  },
+  {
+    num: 28,
+    q: "On aeronautical charts, a VOR/DME symbol usually consists of __________.",
+    options: ["A square with a dot", "A compass rose with a central box", "A triangle with a dot", "A simple circle"],
+    correct: 1
+  },
+  {
+    num: 29,
+    q: "DME operates in which frequency band?",
+    options: ["LF", "VHF", "UHF 960–1215 MHz", "L‑band 1.5 GHz"],
+    correct: 2
+  },
+  {
+    num: 30,
+    q: "DME provides the pilot with __________ from the ground station.",
+    options: ["True airspeed", "Slant range distance", "Lateral deviation", "Vertical path"],
+    correct: 1
+  },
+  {
+    num: 31,
+    q: "DME is most often paired with which ground aids?",
+    options: ["NDB only", "ILS markers", "VORs and TACAN (VOR/DME, VORTAC)", "Surveillance radar"],
+    correct: 2
+  },
+  {
+    num: 32,
+    q: "DME distance is displayed in units of __________.",
+    options: ["Kilometers", "Statute miles", "Nautical miles", "Feet"],
+    correct: 2
+  },
+  {
+    num: 33,
+    q: "Reliable DME signals may be received at distances up to about __________.",
+    options: ["25 NM", "50 NM", "100 NM", "199 NM"],
+    correct: 3
+  },
+  {
+    num: 34,
+    q: "When the aircraft is directly over a VOR/DME at high altitude, the DME indication mainly shows __________.",
+    options: ["Ground distance", "Zero distance", "Slant range approximately equal to altitude", "Distance to next waypoint"],
+    correct: 2
+  },
+  {
+    num: 35,
+    q: "ILS is defined as a precision runway approach aid based on __________.",
+    options: ["One radio beam", "Two radio beams", "Three radio beams", "Four radio beams"],
+    correct: 1
+  },
+  {
+    num: 36,
+    q: "The ILS component that provides lateral (azimuth) guidance is the __________.",
+    options: ["Glideslope", "Marker beacon", "Localizer", "DME"],
+    correct: 2
+  },
+  {
+    num: 37,
+    q: "The glideslope provides guidance in which plane?",
+    options: ["Horizontal plane", "Vertical plane", "Magnetic plane", "Polar plane"],
+    correct: 1
+  },
+  {
+    num: 38,
+    q: "The localizer uses two overlapping lobes. The lobe on the left‑hand side of the approach is modulated at __________.",
+    options: ["90 Hz", "150 Hz", "400 Hz", "1300 Hz"],
+    correct: 0
+  },
+  {
+    num: 39,
+    q: "The glideslope upper lobe is modulated at __________.",
+    options: ["90 Hz", "150 Hz", "400 Hz", "3000 Hz"],
+    correct: 0
+  },
+  {
+    num: 40,
+    q: "The coverage of the localizer is typically 10 degrees either side of the centerline up to __________ NM.",
+    options: ["10 NM", "17 NM", "25 NM", "50 NM"],
+    correct: 2
+  },
+  {
+    num: 41,
+    q: "The outer marker usually lies approximately __________ from the runway threshold.",
+    options: ["3500 ft", "250 ft", "3.5–5 NM", "10–12 NM"],
+    correct: 2
+  },
+  {
+    num: 42,
+    q: "If the required visual reference is not established at decision altitude/height (DA/H), the pilot must __________.",
+    options: ["Continue descent below DA/H", "Hold over the outer marker", "Initiate a missed approach (go‑around)", "Turn to an alternate immediately"],
+    correct: 2
+  },
+  {
+    num: 43,
+    q: "An Inertial Navigation System (INS) determines aircraft position mainly by using __________.",
+    options: ["Radio signals only", "Visual landmarks", "Accelerometers and gyroscopes", "Satellite imagery"],
+    correct: 2
+  },
+  {
+    num: 44,
+    q: "An INS is essentially a form of __________.",
+    options: ["Pilotage", "Dead‑reckoning", "Celestial navigation", "Visual navigation"],
+    correct: 1
+  },
+  {
+    num: 45,
+    q: "IRS typically uses three __________ to detect accelerations in three dimensions.",
+    options: ["Flux valves", "Ring laser gyros", "Magnetometers", "GPS antennas"],
+    correct: 1
+  },
+  {
+    num: 46,
+    q: "GNSS is defined as a worldwide position and time determination system that includes satellites, aircraft receivers, and __________.",
+    options: ["Meteorological radars", "System integrity monitoring and augmentation", "Magnetic compasses", "Ground radar stations only"],
+    correct: 1
+  },
+  {
+    num: 47,
+    q: "Receiver Autonomous Integrity Monitoring (RAIM) requires signals from a minimum of how many visible satellites?",
+    options: ["3", "4", "5", "6"],
+    correct: 2
+  },
+  {
+    num: 48,
+    q: "Which of the following is a Satellite-Based Augmentation System (SBAS) developed by the United States?",
+    options: ["MSAS", "EGNOS", "WAAS", "GAGAN"],
+    correct: 2
+  },
+  {
+    num: 49,
+    q: "Performance‑Based Navigation (PBN) relies on which navigation concept?",
+    options: ["Sensor‑specific navigation only", "Area navigation based on performance requirements", "NDB‑only navigation", "Raw VOR tracking only"],
+    correct: 1
+  },
+  {
+    num: 50,
+    q: "The three main components of PBN are the NAVAID infrastructure, the navigation specification, and the __________.",
+    options: ["Flight management computer", "Navigation plotter", "Navigation application", "Approach lighting"],
+    correct: 2
+  }
+];
+
+function renderQuiz() {
+  const quizDiv = document.getElementById('quiz');
+  questions.forEach((q, index) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'question';
+    qDiv.id = 'question-' + index;
+
+    const title = document.createElement('h3');
+    title.textContent = 'Question ' + q.num + ': ' + q.q;
+    qDiv.appendChild(title);
+
+    const optionsDiv = document.createElement('div');
+    optionsDiv.className = 'options';
+
+    q.options.forEach((opt, i) => {
+      const id = 'q' + index + '_opt' + i;
+      const label = document.createElement('label');
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = 'q' + index;
+      radio.value = i;
+      radio.id = id;
+      label.htmlFor = id;
+      label.appendChild(radio);
+      label.appendChild(document.createTextNode(' ' + opt));
+      optionsDiv.appendChild(label);
+    });
+
+    qDiv.appendChild(optionsDiv);
+
+    const button = document.createElement('button');
+    button.textContent = 'Check Answer';
+    button.onclick = function() { checkAnswer(index); };
+    qDiv.appendChild(button);
+
+    const answerDiv = document.createElement('div');
+    answerDiv.className = 'answer';
+    answerDiv.id = 'answer-' + index;
+    qDiv.appendChild(answerDiv);
+
+    quizDiv.appendChild(qDiv);
+  });
+}
+
+function checkAnswer(index) {
+  const q = questions[index];
+  const radios = document.getElementsByName('q' + index);
+  let selected = -1;
+  for (let i = 0; i < radios.length; i++) {
+    if (radios[i].checked) {
+      selected = parseInt(radios[i].value, 10);
+      break;
+    }
+  }
+  const ansDiv = document.getElementById('answer-' + index);
+  if (selected === -1) {
+    ansDiv.textContent = 'Please select an answer.';
+    ansDiv.className = 'answer incorrect';
+    return;
+  }
+  if (selected === q.correct) {
+    ansDiv.textContent = 'Correct! The answer is: ' + q.options[q.correct];
+    ansDiv.className = 'answer correct';
+  } else {
+    ansDiv.textContent = 'Incorrect. The correct answer is: ' + q.options[q.correct];
+    ansDiv.className = 'answer incorrect';
+  }
+}
+
+renderQuiz();
+</script>
+
+</body>
+</html>
